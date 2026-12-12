@@ -6,12 +6,11 @@
 // 0xFFFFFFFF. FENCE decodes to a NOP; ECALL/EBREAK assert sys_halt.
 //
 // For an illegal instruction the output is {illegal=1, all other fields 0}.
-module decoder
-  import rv32_pkg::*;
-(
-  input  logic [31:0] inst,
-  output ctrl_t       ctrl
+module decoder (
+  input  logic [31:0]     inst,
+  output rv32_pkg::ctrl_t ctrl
 );
+  import rv32_pkg::*;
 
   logic [6:0] opcode;
   logic [2:0] funct3;

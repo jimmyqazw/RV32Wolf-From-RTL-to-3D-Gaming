@@ -1,0 +1,10 @@
+# synth_xilinx.ys — FPGA resource estimate for cpu_top on a Xilinx 7-series part
+#
+# The project does not target an FPGA in phase 1 (spec 2); this is only an
+# estimate of LUT / flip-flop usage to show the design maps to real
+# hardware. No timing analysis (Yosys has no timing model here).
+# Run from rtl/ with:  make synth
+
+read_verilog build/synth/cpu_top.v
+synth_xilinx -top cpu_top -flatten
+tee -o build/synth/stat_xilinx.txt stat

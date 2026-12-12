@@ -3,14 +3,13 @@
 // Covers ADD/SUB/SLL/SLT/SLTU/XOR/SRL/SRA/OR/AND and their immediate forms.
 // Shift amount uses only b[4:0] (spec 9.1).
 // SLT is signed, SLTU is unsigned (spec 9.1).
-module alu
-  import rv32_pkg::*;
-(
-  input  logic [31:0] a,
-  input  logic [31:0] b,
-  input  alu_op_e     op,
-  output logic [31:0] y
+module alu (
+  input  logic [31:0]       a,
+  input  logic [31:0]       b,
+  input  rv32_pkg::alu_op_e op,
+  output logic [31:0]       y
 );
+  import rv32_pkg::*;
 
   logic [4:0] shamt;
   assign shamt = b[4:0];

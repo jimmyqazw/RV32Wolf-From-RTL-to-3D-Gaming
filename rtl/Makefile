@@ -8,6 +8,8 @@
 #   make rv32ui      official riscv-tests rv32ui suite on the whole CPU
 #                    (needs: git submodule update --init third_party/riscv-tests)
 #   make all         lint + test + cputest + rv32ui
+#   make synth       sv2v + Yosys synthesis check (latches, loops, drivers)
+#                    and resource reports in build/synth/
 #   make clean
 #
 # Run one program by hand:
@@ -15,6 +17,8 @@
 
 VERILATOR ?= verilator
 PYTHON    ?= python3
+SV2V      ?= sv2v
+YOSYS     ?= yosys
 BUILD     ?= build
 
 PKG  := rv32_pkg.sv
@@ -31,7 +35,7 @@ TB_TIMESCALE := 1ns/10ps
 
 CPU_SIM := $(BUILD)/tb_cpu/Vtb_cpu
 
-.PHONY: all lint test cpu_sim cputest rv32ui clean \
+.PHONY: all lint test cpu_sim cputest rv32ui synth clean \
         $(addprefix lint_,$(LINT_TOPS)) $(addprefix test_,$(TESTS))
 
 all: lint test cputest rv32ui
@@ -60,6 +64,14 @@ cputest: cpu_sim
 rv32ui: cpu_sim
 	$(PYTHON) ../verification/run_rv32ui.py --out $(BUILD)/rv32ui \
 		--cmd "$(CPU_SIM) +prog={hex} +trace={trace}"
+
+synth:
+	mkdir -p $(BUILD)/synth
+	$(SV2V) $(SRCS) > $(BUILD)/synth/cpu_top.v
+	$(YOSYS) -q -l $(BUILD)/synth/yosys.log -s synth/synth.ys
+	$(YOSYS) -q -l $(BUILD)/synth/yosys_xilinx.log -s synth/synth_xilinx.ys
+	@echo "synthesis check passed: no latches, no combinational loops, no multiple/undriven drivers"
+	@echo "reports: $(BUILD)/synth/{stat_hier,stat_generic,ltp,stat_xilinx,check}.txt"
 
 clean:
 	rm -rf $(BUILD)

@@ -12,9 +12,7 @@
 // Fault priority for one instruction (spec 9.3):
 //   fetch access (4) > illegal (0) > misaligned target (1)
 //   > misaligned load/store (2/3) > data access (4)
-module cpu_top
-  import rv32_pkg::*;
-(
+module cpu_top (
   input  logic        clk,
   input  logic        rst_n,             // async reset, active low; PC = 0 after reset
 
@@ -49,6 +47,7 @@ module cpu_top
   output logic [31:0] tr_mem_wdata,
   output logic [3:0]  tr_mem_be          // 0 = no store
 );
+  import rv32_pkg::*;
 
   localparam logic [31:0] EXIT_ADDR = 32'h1004_0004;   // Program Exit (spec 11.6)
 

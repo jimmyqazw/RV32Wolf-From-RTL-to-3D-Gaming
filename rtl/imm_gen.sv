@@ -3,13 +3,12 @@
 // Extracts and sign-extends the immediate for the I/S/B/U/J formats.
 // The format is chosen by the control unit through `sel`.
 // The sign bit is always inst[31].
-module imm_gen
-  import rv32_pkg::*;
-(
-  input  logic [31:0] inst,
-  input  imm_type_e   sel,
-  output logic [31:0] imm
+module imm_gen (
+  input  logic [31:0]         inst,
+  input  rv32_pkg::imm_type_e sel,
+  output logic [31:0]         imm
 );
+  import rv32_pkg::*;
 
   always_comb begin
     case (sel)

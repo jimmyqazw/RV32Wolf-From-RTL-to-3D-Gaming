@@ -36,6 +36,9 @@ make all        # lint + 模組 unit test + CPU 組合語言測試 + 官方 rv32
 | `make test` | 各模組的 unit testbench（ALU、regfile、imm_gen、decoder、branch、LSU） |
 | `make cputest` | `rtl/tests/*.S`：ALU、跳轉、load/store、MMIO、停機、每種 fault |
 | `make rv32ui` | 官方 riscv-tests rv32ui（排除 `fence_i`、`ma_data`，見規格 7.4） |
+| `make synth` | sv2v + Yosys 綜合檢查：沒有 latch、組合迴路、多重驅動；資源報告，見 [docs/synthesis_report.md](docs/synthesis_report.md) |
+
+`make synth` 需要 [sv2v](https://github.com/zachjs/sv2v)（Ubuntu 套件庫沒有）：從 GitHub release 下載 `sv2v-Linux.zip`，把裡面的 `sv2v` 放到 `~/.local/bin/`。
 
 `verification/run_rv32ui.py` 以命令範本執行，同一套 rv32ui 也能拿來跑 Rust Emulator，例如：
 `--cmd "<emulator> {bin} --trace {trace} --headless"`。

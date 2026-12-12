@@ -1,0 +1,36 @@
+# synth.ys — technology-independent synthesis check of cpu_top (H5)
+#
+# Input: build/synth/cpu_top.v, produced by sv2v from the SystemVerilog RTL
+# (Yosys 0.33 cannot parse packages / import / inside directly).
+# Run from rtl/ with:  make synth
+#
+# Checks (any failure stops the script with an error):
+#   1. hierarchy resolves, every module found
+#   2. no latch inferred anywhere (all always_comb fully assigned)
+#   3. after synthesis: no combinational loop, no multiple drivers,
+#      no undriven wire (check -assert)
+# Reports: cell/flip-flop counts and the longest combinational path depth.
+
+read_verilog build/synth/cpu_top.v
+hierarchy -check -top cpu_top
+
+# ---- 2. latches: proc turns incomplete combinational assignments into $dlatch
+proc
+tee -o build/synth/latch_check.txt select -list t:$dlatch t:$adlatch t:$dlatchsr
+select -assert-none t:$dlatch t:$adlatch t:$dlatchsr
+
+# ---- per-module statistics before flattening (area by sub-block)
+opt
+tee -o build/synth/stat_hier.txt stat
+
+# ---- full synthesis to generic gates
+synth -top cpu_top -flatten
+opt_clean -purge
+
+# ---- 3. structural checks
+tee -o build/synth/check.txt check -assert
+
+# ---- results
+tee -o build/synth/stat_generic.txt stat
+tee -o build/synth/ltp.txt ltp -noff
+write_verilog -noattr build/synth/cpu_top_netlist.v
