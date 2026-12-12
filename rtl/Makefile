@@ -9,13 +9,16 @@ VERILATOR ?= verilator
 BUILD     ?= build
 
 PKG  := rv32_pkg.sv
-SRCS := $(PKG) alu.sv cpu_top.sv
+SRCS := $(PKG) alu.sv regfile.sv imm_gen.sv cpu_top.sv
 
 # Synthesizable modules to lint on their own (top-module name = file name)
-LINT_TOPS := alu cpu_top
+LINT_TOPS := alu regfile imm_gen cpu_top
 
 # Unit testbenches: tb/tb_<name>.sv tests <name>.sv
-TESTS := alu
+TESTS := alu regfile imm_gen
+
+# Testbenches use fractional delays (#0.1)
+TB_TIMESCALE := 1ns/10ps
 
 .PHONY: all lint test clean $(addprefix lint_,$(LINT_TOPS)) $(addprefix test_,$(TESTS))
 
@@ -30,7 +33,7 @@ test: $(addprefix test_,$(TESTS))
 
 $(addprefix test_,$(TESTS)): test_%:
 	mkdir -p $(BUILD)/tb_$*
-	$(VERILATOR) --binary -Wall --top-module tb_$* \
+	$(VERILATOR) --binary -Wall --timescale $(TB_TIMESCALE) --top-module tb_$* \
 		-Mdir $(BUILD)/tb_$* -o Vtb_$* $(PKG) $*.sv tb/tb_$*.sv
 	./$(BUILD)/tb_$*/Vtb_$*
 
