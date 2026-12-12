@@ -1,0 +1,37 @@
+# Verilator / simulation
+obj_dir/
+*.vcd
+*.fst
+*.fst.hier
+
+# Rust
+target/
+
+# C / RISC-V build outputs
+build/
+*.o
+*.elf
+*.bin
+*.hex
+*.dump
+*.map
+
+# Test outputs
+*.log
+frames/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+.claude/settings.local.json
