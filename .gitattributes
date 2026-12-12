@@ -1,0 +1,10 @@
+# Normalize all text files to LF (project is developed on Linux / WSL2)
+* text=auto eol=lf
+
+# Binary files
+*.bin  binary
+*.elf  binary
+*.png  binary
+*.jpg  binary
+*.vcd  binary
+*.fst  binary
