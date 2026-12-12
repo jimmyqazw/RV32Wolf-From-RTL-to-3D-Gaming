@@ -4,6 +4,8 @@
 #   make test        build and run every unit testbench
 #   make test_alu    run one unit testbench
 #   make cpu_sim     build the whole-CPU testbench (build/tb_cpu/Vtb_cpu)
+#   make cpu_wave    same testbench with VCD waveform output (+wave=<file.vcd>)
+#   make waves       run the demo programs in wave/ and draw their waveforms
 #   make cputest     assemble tests/*.S and run each one on the whole CPU
 #   make rv32ui      official riscv-tests rv32ui suite on the whole CPU
 #                    (needs: git submodule update --init third_party/riscv-tests)
@@ -33,9 +35,10 @@ TESTS := alu regfile imm_gen decoder branch_unit lsu
 # Testbenches use fractional delays (#0.1)
 TB_TIMESCALE := 1ns/10ps
 
-CPU_SIM := $(BUILD)/tb_cpu/Vtb_cpu
+CPU_SIM  := $(BUILD)/tb_cpu/Vtb_cpu
+CPU_WAVE := $(BUILD)/tb_cpu_wave/Vtb_cpu_wave
 
-.PHONY: all lint test cpu_sim cputest rv32ui synth clean \
+.PHONY: all lint test cpu_sim cpu_wave waves cputest rv32ui synth clean \
         $(addprefix lint_,$(LINT_TOPS)) $(addprefix test_,$(TESTS))
 
 all: lint test cputest rv32ui
@@ -57,6 +60,17 @@ cpu_sim:
 	mkdir -p $(BUILD)/tb_cpu
 	$(VERILATOR) --binary -Wall -O3 --timescale $(TB_TIMESCALE) --top-module tb_cpu \
 		-Mdir $(BUILD)/tb_cpu -o Vtb_cpu $(SRCS) tb/tb_cpu.sv
+
+# Same testbench with waveform dumping (+wave=<file.vcd>). Separate binary so
+# the normal simulator keeps its speed.
+cpu_wave:
+	mkdir -p $(BUILD)/tb_cpu_wave
+	$(VERILATOR) --binary -Wall -O3 --trace -DWAVES --timescale $(TB_TIMESCALE) \
+		--top-module tb_cpu -Mdir $(BUILD)/tb_cpu_wave -o Vtb_cpu_wave $(SRCS) tb/tb_cpu.sv
+
+# Waveforms of the demo programs in wave/ (VCD for GTKWave + SVG for the docs)
+waves: cpu_wave
+	$(PYTHON) wave/make_waves.py --sim $(CPU_WAVE) --out $(BUILD)/waves --svg-dir ../docs/img
 
 cputest: cpu_sim
 	$(PYTHON) tests/run_tests.py --sim $(CPU_SIM) --out $(BUILD)/cputests tests/*.S

@@ -1,0 +1,59 @@
+[*]
+[*] rv32wolf — GTKWave signal layout for the CPU testbench waveforms
+[*] usage (from rtl/):  gtkwave build/waves/demo_basic.vcd wave/cpu.gtkw
+[*]
+[timestart] 0
+@200
+-Clock / reset
+@28
+TOP.tb_cpu.clk
+TOP.tb_cpu.rst_n
+@200
+-Fetch / decode
+@22
+TOP.tb_cpu.dut.pc[31:0]
+TOP.tb_cpu.imem_rdata[31:0]
+@28
+TOP.tb_cpu.imem_fault
+@200
+-Execute / next PC
+@22
+TOP.tb_cpu.dut.rs1_data[31:0]
+TOP.tb_cpu.dut.rs2_data[31:0]
+TOP.tb_cpu.dut.imm[31:0]
+TOP.tb_cpu.dut.alu_y[31:0]
+@28
+TOP.tb_cpu.dut.take
+@22
+TOP.tb_cpu.dut.next_pc[31:0]
+@200
+-Write-back
+@28
+TOP.tb_cpu.dut.rf_we
+@24
+TOP.tb_cpu.dut.rd_addr[4:0]
+@22
+TOP.tb_cpu.dut.wb_data[31:0]
+@200
+-Data port
+@28
+TOP.tb_cpu.dmem_valid
+TOP.tb_cpu.dmem_we
+@22
+TOP.tb_cpu.dmem_addr[31:0]
+@28
+TOP.tb_cpu.dmem_be[3:0]
+@22
+TOP.tb_cpu.dmem_wdata[31:0]
+TOP.tb_cpu.dmem_rdata[31:0]
+@28
+TOP.tb_cpu.dmem_fault
+@200
+-Status
+@28
+TOP.tb_cpu.halt
+TOP.tb_cpu.fault
+@24
+TOP.tb_cpu.fault_cause[2:0]
+@28
+TOP.tb_cpu.tr_valid

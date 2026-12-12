@@ -12,6 +12,8 @@
 //
 // Usage:
 //   Vtb_cpu +prog=<file.hex> [+trace=<trace.log>] [+max=<instructions>]
+//           [+linger=<cycles>]       (keep clocking N cycles after halt/fault)
+//   Vtb_cpu_wave ... [+wave=<file.vcd>]        (waveform build, `make cpu_wave`)
 // <file.hex> holds one 32-bit little-endian word per line, loaded at address 0.
 //
 // Timing: the CPU's outputs are sampled at the negedge (middle of the cycle,
@@ -163,11 +165,21 @@ module tb_cpu;
     $finish;
   endtask
 
+  // +linger=<N>: after halt/fault keep the clock running N more cycles before
+  // finishing, so waveforms show that the CPU stays stopped. Default 0.
+  int linger   = 0;
+  bit stopping = 1'b0;
+
   always @(posedge clk) begin
     if (pend_write)  host_write(pend_addr, pend_be, pend_data);
     if (pend_commit) instret++;
-    if (pend_stop)               finish_sim(summary);
-    else if (instret >= max_insts) finish_sim("TIMEOUT");
+    if (stopping) begin
+      if (linger <= 1) finish_sim(summary);
+      linger--;
+    end else if (pend_stop) begin
+      if (linger == 0) finish_sim(summary);
+      stopping = 1'b1;
+    end else if (instret >= max_insts) finish_sim("TIMEOUT");
   end
 
   // ---------------------------------------------------------------------------
@@ -188,6 +200,20 @@ module tb_cpu;
       if (trace_fd == 0) $fatal(1, "cannot open trace file %s", trace_file);
     end
     void'($value$plusargs("max=%d", max_insts));
+    void'($value$plusargs("linger=%d", linger));
+
+`ifdef WAVES
+    // Waveform dump (build with `make cpu_wave`, which defines WAVES and
+    // passes --trace). RAM and framebuffer are far larger than
+    // --trace-max-array, so they are left out of the dump automatically.
+    begin
+      string wave_file;
+      if ($value$plusargs("wave=%s", wave_file)) begin
+        $dumpfile(wave_file);
+        $dumpvars(0, tb_cpu);
+      end
+    end
+`endif
 
     // Release reset just after a posedge, so the first instruction gets a
     // full cycle (sampled at the next negedge, committed at the next posedge).
