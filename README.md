@@ -22,6 +22,24 @@
 
 Ubuntu 24.04（WSL2）、Verilator 5.x、`riscv64-unknown-elf-gcc`（`-march=rv32i -mabi=ilp32`）、Rust stable、Python 3、GTKWave、Yosys。
 
+## 硬體測試
+
+```bash
+git submodule update --init third_party/riscv-tests   # 第一次 clone 後執行一次
+cd rtl
+make all        # lint + 模組 unit test + CPU 組合語言測試 + 官方 rv32ui
+```
+
+| 指令 | 內容 |
+|---|---|
+| `make lint` | 每個可合成模組跑 `verilator --lint-only -Wall` |
+| `make test` | 各模組的 unit testbench（ALU、regfile、imm_gen、decoder、branch、LSU） |
+| `make cputest` | `rtl/tests/*.S`：ALU、跳轉、load/store、MMIO、停機、每種 fault |
+| `make rv32ui` | 官方 riscv-tests rv32ui（排除 `fence_i`、`ma_data`，見規格 7.4） |
+
+`verification/run_rv32ui.py` 以命令範本執行，同一套 rv32ui 也能拿來跑 Rust Emulator，例如：
+`--cmd "<emulator> {bin} --trace {trace} --headless"`。
+
 ## 協作規則
 
 - `main` 為受保護分支，只能透過 PR 合併。
@@ -31,3 +49,4 @@ Ubuntu 24.04（WSL2）、Verilator 5.x、`riscv64-unknown-elf-gcc`（`-march=rv3
 ## 第三方程式碼
 
 - `third_party/lodev_raycaster/`：Lode Vandevenne 的 raycasting 教學程式，BSD 風格 2-clause 授權，Copyright (c) 2004-2021 Lode Vandevenne。
+- `third_party/riscv-tests/`（git submodule）：官方 RISC-V 指令測試，BSD 3-clause 授權，Copyright (c) 2012-2015, The Regents of the University of California。我們只使用其測試程式，執行環境換成自己的 `verification/riscv-tests-env/`。

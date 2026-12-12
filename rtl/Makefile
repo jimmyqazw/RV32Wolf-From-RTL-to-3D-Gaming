@@ -5,7 +5,9 @@
 #   make test_alu    run one unit testbench
 #   make cpu_sim     build the whole-CPU testbench (build/tb_cpu/Vtb_cpu)
 #   make cputest     assemble tests/*.S and run each one on the whole CPU
-#   make all         lint + test + cputest
+#   make rv32ui      official riscv-tests rv32ui suite on the whole CPU
+#                    (needs: git submodule update --init third_party/riscv-tests)
+#   make all         lint + test + cputest + rv32ui
 #   make clean
 #
 # Run one program by hand:
@@ -29,10 +31,10 @@ TB_TIMESCALE := 1ns/10ps
 
 CPU_SIM := $(BUILD)/tb_cpu/Vtb_cpu
 
-.PHONY: all lint test cpu_sim cputest clean \
+.PHONY: all lint test cpu_sim cputest rv32ui clean \
         $(addprefix lint_,$(LINT_TOPS)) $(addprefix test_,$(TESTS))
 
-all: lint test cputest
+all: lint test cputest rv32ui
 
 lint: $(addprefix lint_,$(LINT_TOPS))
 
@@ -54,6 +56,10 @@ cpu_sim:
 
 cputest: cpu_sim
 	$(PYTHON) tests/run_tests.py --sim $(CPU_SIM) --out $(BUILD)/cputests tests/*.S
+
+rv32ui: cpu_sim
+	$(PYTHON) ../verification/run_rv32ui.py --out $(BUILD)/rv32ui \
+		--cmd "$(CPU_SIM) +prog={hex} +trace={trace}"
 
 clean:
 	rm -rf $(BUILD)
