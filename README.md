@@ -4,6 +4,11 @@
 同一份裸機遊戲執行檔（Lode's Raycaster）同時在兩套系統上執行，並以逐條 commit trace 差分比對，驗證 CPU 的正確性。
 
 - 規格：[docs/spec.md](docs/spec.md)（唯一規格來源，修改需雙方同意）
+- CPU 架構：[docs/cpu_architecture.md](docs/cpu_architecture.md)
+- CPU 介面（接 Host 用）：[docs/cpu_interface.md](docs/cpu_interface.md)
+- 綜合檢查報告：[docs/synthesis_report.md](docs/synthesis_report.md)
+
+![CPU datapath](docs/img/cpu_datapath.svg)
 
 ## 資料夾
 
