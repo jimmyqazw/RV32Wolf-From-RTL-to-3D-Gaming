@@ -1,28 +1,38 @@
-# rtl/Makefile — lint and unit tests for the RV32I CPU
+# rtl/Makefile — lint, unit tests and CPU program tests for the RV32I CPU
 #
 #   make lint        verilator --lint-only -Wall on every synthesizable module
 #   make test        build and run every unit testbench
-#   make test_alu    run one testbench
+#   make test_alu    run one unit testbench
+#   make cpu_sim     build the whole-CPU testbench (build/tb_cpu/Vtb_cpu)
+#   make cputest     assemble tests/*.S and run each one on the whole CPU
+#   make all         lint + test + cputest
 #   make clean
+#
+# Run one program by hand:
+#   ./build/tb_cpu/Vtb_cpu +prog=<file.hex> +trace=<trace.log> [+max=<N>]
 
 VERILATOR ?= verilator
+PYTHON    ?= python3
 BUILD     ?= build
 
 PKG  := rv32_pkg.sv
-SRCS := $(PKG) alu.sv regfile.sv imm_gen.sv decoder.sv branch_unit.sv cpu_top.sv
+SRCS := $(PKG) alu.sv regfile.sv imm_gen.sv decoder.sv branch_unit.sv lsu.sv cpu_top.sv
 
 # Synthesizable modules to lint on their own (top-module name = file name)
-LINT_TOPS := alu regfile imm_gen decoder branch_unit cpu_top
+LINT_TOPS := alu regfile imm_gen decoder branch_unit lsu cpu_top
 
 # Unit testbenches: tb/tb_<name>.sv tests <name>.sv
-TESTS := alu regfile imm_gen decoder branch_unit
+TESTS := alu regfile imm_gen decoder branch_unit lsu
 
 # Testbenches use fractional delays (#0.1)
 TB_TIMESCALE := 1ns/10ps
 
-.PHONY: all lint test clean $(addprefix lint_,$(LINT_TOPS)) $(addprefix test_,$(TESTS))
+CPU_SIM := $(BUILD)/tb_cpu/Vtb_cpu
 
-all: lint test
+.PHONY: all lint test cpu_sim cputest clean \
+        $(addprefix lint_,$(LINT_TOPS)) $(addprefix test_,$(TESTS))
+
+all: lint test cputest
 
 lint: $(addprefix lint_,$(LINT_TOPS))
 
@@ -36,6 +46,14 @@ $(addprefix test_,$(TESTS)): test_%:
 	$(VERILATOR) --binary -Wall --timescale $(TB_TIMESCALE) --top-module tb_$* \
 		-Mdir $(BUILD)/tb_$* -o Vtb_$* $(PKG) $*.sv tb/tb_$*.sv
 	./$(BUILD)/tb_$*/Vtb_$*
+
+cpu_sim:
+	mkdir -p $(BUILD)/tb_cpu
+	$(VERILATOR) --binary -Wall -O3 --timescale $(TB_TIMESCALE) --top-module tb_cpu \
+		-Mdir $(BUILD)/tb_cpu -o Vtb_cpu $(SRCS) tb/tb_cpu.sv
+
+cputest: cpu_sim
+	$(PYTHON) tests/run_tests.py --sim $(CPU_SIM) --out $(BUILD)/cputests tests/*.S
 
 clean:
 	rm -rf $(BUILD)
